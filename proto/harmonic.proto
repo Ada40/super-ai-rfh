@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package rfh;
+
+// Harmonic Data Structure (HDS) - Core data format for inter-agent communication
+// Based on the RFH fundamental law: f₁:f₂:f₃ = n₁:n₂:n₃
+message HarmonicDataStructure {
+  // Triadic quantum numbers representing the three harmony layers
+  double n_fast = 1;      // Fast harmony (n₁) - immediate resonance
+  double n_medium = 2;    // Medium harmony (n₂) - integrated patterns
+  double n_slow = 3;      // Slow harmony (n₃) - deep consciousness
+  
+  // Fundamental frequency constant - normalized context/goal representation
+  double k_fundamental = 4;
+  
+  // Metadata
+  string task_id = 5;
+  int64 timestamp = 6;
+  string source_agent = 7;
+}
+
+// Raw input from I-Agents to C-Agent 1 (Synthesis)
+message RawInput {
+  string task_id = 1;
+  string content = 2;
+  string input_type = 3;  // "text", "code", "visual", "data", "audio", "system"
+  int64 timestamp = 4;
+  string source_agent = 5;
+}
+
+// Resonance state from C-Agent 2 (Recursion)
+message ResonanceState {
+  string task_id = 1;
+  double resonance_score = 2;
+  int32 recursion_depth = 3;
+  double current_state = 4;
+  bool is_stable = 5;
+  int64 timestamp = 6;
+}
+
+// Final output from C-Agent 3 (Coordination)
+message TaskOutput {
+  string task_id = 1;
+  string status = 2;  // "success", "error", "processing"
+  double final_state_value = 3;
+  string message = 4;
+  string output_data = 5;
+  int64 timestamp = 6;
+}
+
+// gRPC service definitions
+service SynthesisAgent {
+  rpc ProcessRawInput(RawInput) returns (HarmonicDataStructure);
+}
+
+service RecursionAgent {
+  rpc ApplyRecursiveLogic(HarmonicDataStructure) returns (ResonanceState);
+}
+
+service CoordinationAgent {
+  rpc FormulateOutput(ResonanceState) returns (TaskOutput);
+}
+
+service InputAgent {
+  rpc SubmitTask(TaskRequest) returns (TaskResponse);
+}
+
+message TaskRequest {
+  string task_description = 1;
+  string task_type = 2;  // "text_generation", "code_generation", "analysis"
+}
+
+message TaskResponse {
+  string task_id = 1;
+  string status = 2;
+  string message = 3;
+}

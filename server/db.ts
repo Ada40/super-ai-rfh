@@ -1,11 +1,10 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, tasks, harmonicStates, agents, InsertTask, InsertHarmonicState, InsertAgent } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -89,4 +88,77 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// RFH System Database Functions
+
+export async function createTask(task: InsertTask) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(tasks).values(task);
+  return result;
+}
+
+export async function getTaskByTaskId(taskId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(tasks).where(eq(tasks.taskId, taskId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateTaskStatus(taskId: string, status: "pending" | "processing" | "success" | "error", message?: string, outputData?: string, finalStateValue?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = { status, updatedAt: new Date() };
+  if (message !== undefined) updateData.message = message;
+  if (outputData !== undefined) updateData.outputData = outputData;
+  if (finalStateValue !== undefined) updateData.finalStateValue = finalStateValue;
+  
+  await db.update(tasks).set(updateData).where(eq(tasks.taskId, taskId));
+}
+
+export async function getRecentTasks(limit: number = 20) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select().from(tasks).orderBy(tasks.createdAt).limit(limit);
+  return result;
+}
+
+export async function saveHarmonicState(state: InsertHarmonicState) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(harmonicStates).values(state);
+}
+
+export async function getHarmonicStatesByTaskId(taskId: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select().from(harmonicStates).where(eq(harmonicStates.taskId, taskId));
+  return result;
+}
+
+export async function upsertAgent(agent: InsertAgent) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(agents).values(agent).onDuplicateKeyUpdate({
+    set: {
+      status: agent.status,
+      lastHeartbeat: agent.lastHeartbeat,
+      metadata: agent.metadata,
+      updatedAt: new Date(),
+    },
+  });
+}
+
+export async function getAllAgents() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db.select().from(agents);
+  return result;
+}
