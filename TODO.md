@@ -36,3 +36,10 @@
 - [x] Document agent responsibilities and interactions
 - [x] Create API documentation for gRPC services
 - [x] Write user guide for dashboard
+
+## AI Service Integration
+- [x] Integrate Manus built-in LLM API into I-Agent 1
+- [x] Add LLM invocation to generate responses from task descriptions
+- [x] Connect LLM output to harmonic processing pipeline
+- [x] Update tRPC router to trigger full AI + RFH pipeline
+- [ ] Test end-to-end task processing with real AI generation

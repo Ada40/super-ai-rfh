@@ -5,6 +5,11 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { nanoid } from "nanoid";
+import { exec } from "child_process";
+import { promisify } from "util";
+import path from "path";
+
+const execAsync = promisify(exec);
 
 export const appRouter = router({
   system: systemRouter,
@@ -29,6 +34,7 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         const taskId = nanoid(10);
         
+        // Create task in database
         await db.createTask({
           taskId,
           userId: ctx.user.id,
@@ -37,8 +43,36 @@ export const appRouter = router({
           status: "pending",
         });
         
-        // TODO: Send task to I-Agent via gRPC
-        // For now, just return the task ID
+        // Send task to I-Agent via Python gRPC client (async, don't wait)
+        const pythonScript = path.join(process.cwd(), 'server', 'grpc_client.py');
+        const venvPython = path.join(process.cwd(), 'venv', 'bin', 'python');
+        
+        // Execute in background without blocking
+        setImmediate(async () => {
+          try {
+            await db.updateTaskStatus(taskId, "processing");
+            
+            const command = `${venvPython} ${pythonScript} "${taskId}" "${input.taskType}" "${input.description.replace(/"/g, '\\"')}"`;
+            const { stdout, stderr } = await execAsync(command, { timeout: 120000 });
+            
+            if (stderr && !stderr.includes('Warning')) {
+              console.error(`[RFH] Agent pipeline error for task ${taskId}:`, stderr);
+              await db.updateTaskStatus(taskId, "error", stderr);
+            } else {
+              const result = JSON.parse(stdout);
+              await db.updateTaskStatus(
+                taskId,
+                result.status as any,
+                result.message,
+                undefined,
+                undefined
+              );
+            }
+          } catch (error: any) {
+            console.error(`[RFH] Failed to process task ${taskId}:`, error);
+            await db.updateTaskStatus(taskId, "error", error.message || "Unknown error");
+          }
+        });
         
         return { taskId, status: "pending" };
       }),

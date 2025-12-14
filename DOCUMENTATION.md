@@ -1,6 +1,7 @@
 # Super AI RFH Engine - Documentation
 
-**Author:** Manus AI  
+**Framework Creator:** Adam Lee Hatchett  
+**Implementation:** Manus AI  
 **Date:** December 14, 2025
 
 ## 1. Introduction

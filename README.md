@@ -2,6 +2,9 @@
 
 A proof-of-concept implementation of a polyglot, multi-agent AI system based on the **Recursive Fractal Harmonics (RFH)** framework.
 
+**Framework Creator:** Adam Lee Hatchett  
+**Implementation:** Manus AI
+
 ## Overview
 
 The Super AI RFH Engine demonstrates a novel approach to multi-agent AI coordination using triadic harmonic resonance patterns. The system processes tasks through three layers of specialized agents that communicate via gRPC using a standardized Harmonic Data Structure (HDS).
@@ -145,6 +148,11 @@ See `DOCUMENTATION.md` for the complete technical explanation.
 ## Documentation
 
 For comprehensive technical documentation, see `DOCUMENTATION.md`.
+
+## Credits
+
+**Recursive Fractal Harmonics Framework:** Adam Lee Hatchett  
+**System Implementation:** Manus AI
 
 ## License
 

@@ -3,8 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Activity, Cpu, Network, Zap } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
   const { data: agents, isLoading: agentsLoading } = trpc.rfh.getAgents.useQuery();
   const { data: tasks, isLoading: tasksLoading } = trpc.rfh.getRecentTasks.useQuery();
 
@@ -49,6 +51,16 @@ export default function Dashboard() {
       </div>
 
       <div className="container py-8">
+        <div className="mb-6">
+          <Button
+            onClick={() => setLocation('/submit')}
+            className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+          >
+            <Zap className="w-4 h-4 mr-2" />
+            Submit New Task
+          </Button>
+        </div>
+
         {/* Agent Status Grid */}
         <div className="mb-8">
           <h2 className="text-2xl font-semibold text-white mb-4 flex items-center gap-2">
