@@ -13,7 +13,7 @@ from concurrent import futures
 import harmonic_pb2
 import harmonic_pb2_grpc
 import time
-from nanoid import generate
+import uuid
 from llm_client import ManusLLMClient
 
 
@@ -49,7 +49,7 @@ class InputAgentServicer(harmonic_pb2_grpc.InputAgentServicer):
         Returns:
             TaskResponse message
         """
-        task_id = generate(size=10)
+        task_id = str(uuid.uuid4())[:10]
         print(f"\n[I-Agent LLM] New task received: {task_id}")
         print(f"[I-Agent LLM] Type: {request.task_type}")
         print(f"[I-Agent LLM] Description: {request.task_description[:100]}...")
