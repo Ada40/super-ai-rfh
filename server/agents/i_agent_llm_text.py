@@ -14,7 +14,7 @@ import harmonic_pb2
 import harmonic_pb2_grpc
 import time
 import uuid
-from llm_client import ManusLLMClient
+from free_ai_client import FreeAIClient
 from db_client import AgentDBClient
 
 
@@ -31,12 +31,12 @@ class InputAgentServicer(harmonic_pb2_grpc.InputAgentServicer):
         self.recursion_host = recursion_host
         self.coordination_host = coordination_host
         
-        # Initialize LLM client for AI processing
+        # Initialize Free AI client - zero credit usage
         try:
-            self.llm_client = ManusLLMClient()
-            print("[I-Agent LLM] LLM client initialized successfully")
+            self.llm_client = FreeAIClient()
+            print("[I-Agent LLM] Free AI client initialized")
         except Exception as e:
-            print(f"[I-Agent LLM] Warning: LLM client initialization failed: {e}")
+            print(f"[I-Agent LLM] Warning: Free AI client initialization failed: {e}")
             self.llm_client = None
     
     def SubmitTask(self, request, context):
@@ -62,26 +62,8 @@ class InputAgentServicer(harmonic_pb2_grpc.InputAgentServicer):
                 try:
                     print(f"[I-Agent LLM] Invoking LLM for task type: {request.task_type}")
                     
-                    # Generate AI response based on task type
-                    if request.task_type == "text_generation":
-                        ai_response = self.llm_client.generate_text(
-                            prompt=request.task_description,
-                            system_prompt="You are a helpful AI assistant. Provide clear, concise, and accurate responses."
-                        )
-                    elif request.task_type == "code_generation":
-                        ai_response = self.llm_client.generate_text(
-                            prompt=request.task_description,
-                            system_prompt="You are an expert programmer. Generate clean, efficient, well-documented code."
-                        )
-                    elif request.task_type == "analysis":
-                        ai_response = self.llm_client.analyze_text(
-                            text=request.task_description,
-                            analysis_type="general"
-                        )
-                    else:
-                        ai_response = self.llm_client.generate_text(
-                            prompt=request.task_description
-                        )
+                    # Generate AI response using free services
+                    ai_response = self.llm_client.generate_text(request.task_description)
                     
                     print(f"[I-Agent LLM] AI response generated ({len(ai_response)} chars)")
                 except Exception as e:
