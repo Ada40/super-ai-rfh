@@ -14,6 +14,7 @@ import harmonic_pb2
 import harmonic_pb2_grpc
 import time
 import hashlib
+from db_client import AgentDBClient
 
 
 class SynthesisAgentServicer(harmonic_pb2_grpc.SynthesisAgentServicer):
@@ -161,6 +162,19 @@ def serve(port=50051):
     server.add_insecure_port(f'[::]:{port}')
     server.start()
     print(f"[Synthesis Agent] Server started on port {port}")
+    
+    # Register agent in database
+    try:
+        db_client = AgentDBClient()
+        db_client.register_agent(
+            agent_name="C-Agent 1 (Synthesis)",
+            agent_type="c-agent",
+            port=port,
+            metadata='{"role": "pattern_recognition", "layer": "cognition"}'
+        )
+    except Exception as e:
+        print(f"[Synthesis Agent] Failed to register in database: {e}")
+    
     server.wait_for_termination()
 
 

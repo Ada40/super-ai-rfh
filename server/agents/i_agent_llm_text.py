@@ -15,6 +15,7 @@ import harmonic_pb2_grpc
 import time
 import uuid
 from llm_client import ManusLLMClient
+from db_client import AgentDBClient
 
 
 class InputAgentServicer(harmonic_pb2_grpc.InputAgentServicer):
@@ -157,6 +158,19 @@ def serve(port=50054):
     server.add_insecure_port(f'[::]:{port}')
     server.start()
     print(f"[I-Agent LLM] Server started on port {port}")
+    
+    # Register agent in database
+    try:
+        db_client = AgentDBClient()
+        db_client.register_agent(
+            agent_name="I-Agent 1 (LLM-Text)",
+            agent_type="i-agent",
+            port=port,
+            metadata='{"role": "llm_text_processing", "layer": "perception"}'
+        )
+    except Exception as e:
+        print(f"[I-Agent LLM] Failed to register in database: {e}")
+    
     server.wait_for_termination()
 
 

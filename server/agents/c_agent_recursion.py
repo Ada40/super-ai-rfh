@@ -14,6 +14,7 @@ import harmonic_pb2
 import harmonic_pb2_grpc
 import time
 import math
+from db_client import AgentDBClient
 
 
 class RecursionAgentServicer(harmonic_pb2_grpc.RecursionAgentServicer):
@@ -169,6 +170,19 @@ def serve(port=50052):
     server.add_insecure_port(f'[::]:{port}')
     server.start()
     print(f"[Recursion Agent] Server started on port {port}")
+    
+    # Register agent in database
+    try:
+        db_client = AgentDBClient()
+        db_client.register_agent(
+            agent_name="C-Agent 2 (Recursion)",
+            agent_type="c-agent",
+            port=port,
+            metadata='{"role": "recursive_logic", "layer": "cognition"}'
+        )
+    except Exception as e:
+        print(f"[Recursion Agent] Failed to register in database: {e}")
+    
     server.wait_for_termination()
 
 

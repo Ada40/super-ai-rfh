@@ -43,3 +43,9 @@
 - [x] Connect LLM output to harmonic processing pipeline
 - [x] Update tRPC router to trigger full AI + RFH pipeline
 - [x] Test end-to-end task processing with real AI generation
+
+## Agent Registration & Monitoring
+- [x] Create Python MySQL client for agent registration
+- [x] Add agent registration on startup for all 4 agents
+- [ ] Implement heartbeat mechanism to update agent status
+- [x] Verify agents appear in dashboard with correct status
