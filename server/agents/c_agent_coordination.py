@@ -23,7 +23,7 @@ class CoordinationAgentServicer(harmonic_pb2_grpc.CoordinationAgentServicer):
     """
     
     def __init__(self):
-        self.coherence_threshold = 0.6  # Minimum resonance for coherence
+        self.coherence_threshold = 0.05  # Minimum resonance for coherence
     
     def FormulateOutput(self, request, context):
         """
